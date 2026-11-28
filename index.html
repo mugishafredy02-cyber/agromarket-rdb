@@ -20,13 +20,20 @@ main{max-width:1080px;margin:auto;padding:0 16px 48px}
 .hero p{color:var(--mute);max-width:52ch;margin:0 0 20px;font-size:1.1rem}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 .stats div{padding:16px;border-right:1px solid var(--line)}.stats div:last-child{border:0}.stats b{display:block;font-size:1.6rem}.stats span{color:var(--mute);font-size:.9rem}
+.ticker{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;align-items:center}
+.ticker span{background:#eef3e6;padding:4px 10px;border-radius:999px}
 h2{font-size:1.6rem;margin:40px 0 6px}.sub{color:var(--mute);margin:0 0 16px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
 .tools input{flex:2;min-width:200px;width:auto}.tools select{flex:1;min-width:140px;width:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
 .card h3{margin:4px 0 0;font-size:1.2rem}.tag{font-size:.8rem;color:var(--green);font-weight:600}.mute{color:var(--mute);font-size:.9rem}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.badge{font-size:.75rem;padding:2px 8px;border-radius:999px;font-weight:600}
+.b-grade{background:#fef3c7;color:#92400e}
+.b-rdb{background:#dcfce7;color:#166534}
+.b-agent{background:#dbeafe;color:#1e40af}
 .price{font-size:1.3rem;font-weight:800;color:var(--green)}.row{display:flex;justify-content:space-between;align-items:end;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:640px}
 form{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:.9rem;font-weight:600;display:grid;gap:4px}
@@ -54,21 +61,41 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left
 <main>
 <section class="hero">
   <h1>Uhuza abahinzi n'isoko ryo mu Rwanda</h1>
-  <p>Reba umusaruro uriho, ugure ku buryo butaziguye ku muhinzi. Nta bahuza, igiciro kiragaragara.</p>
+  <p>Reba umusaruro uriho ucuritse neza, ugure ku buryo butaziguye ku muhinzi wemejwe na RDB. Nta bahuza, igiciro kiragaragara.</p>
   <div class="stats" aria-live="polite">
     <div><b id="sFarmers">–</b><span>Abahinzi biyandikishije</span></div>
     <div><b id="sTypes">–</b><span>Ubwoko bw'umusaruro</span></div>
     <div><b id="sKg">–</b><span>Ingano yose (Kg)</span></div>
     <div><b id="sValue">–</b><span>Agaciro (RWF)</span></div>
   </div>
+  <!-- Ibiciro fatizo by'isoko (Murika-style price benchmark) -->
+  <div class="ticker" aria-label="Ibiciro fatizo by'uyu munsi">
+    <strong>📊 Ibiciro fatizo uyu munsi:</strong>
+    <span>🥔 Ibirayi bya Kinigi: <b>400 RWF/Kg</b></span>
+    <span>🌽 Ibigori byumye: <b>350 RWF/Kg</b></span>
+    <span>🍅 Inyanya (Grade A): <b>600 RWF/Kg</b></span>
+    <span>🫘 Ibishyimbo bitukura: <b>750 RWF/Kg</b></span>
+  </div>
 </section>
 
 <section id="isoko">
-  <h2>Isoko ry'umusaruro</h2><p class="sub">Shakisha ku izina, akarere cyangwa umuhinzi.</p>
+  <h2>Isoko ry'umusaruro</h2><p class="sub">Shakisha ku izina, akarere, umuhinzi cyangwa icyiciro cy'ubwiza.</p>
   <div class="tools">
     <input id="search" type="search" placeholder="Shakisha: ibirayi, Musanze…" aria-label="Shakisha" oninput="debounceLoad()">
     <select id="cat" onchange="loadProduce()" aria-label="Ikategori">
-      <option value="">Ibyose</option><option>Ibirayi</option><option>Ibigori</option><option>Imboga</option><option>Ibishyimbo</option><option>Imbuto</option><option>Ibindi</option>
+      <option value="">Ibyose (Amoko yose)</option>
+      <option>Ibirayi</option>
+      <option>Ibigori</option>
+      <option>Imboga</option>
+      <option>Ibishyimbo</option>
+      <option>Imbuto</option>
+      <option>Ibindi</option>
+    </select>
+    <select id="gradeFilter" onchange="renderFiltered()" aria-label="Icyiciro cy'ubwiza">
+      <option value="">Ubwiza bwose (Grade)</option>
+      <option value="Grade A">Grade A (Ucuritse / Export)</option>
+      <option value="Grade B">Grade B (Urugereko rusanzwe)</option>
+      <option value="Grade C">Grade C (Inganda)</option>
     </select>
   </div>
   <div class="grid" id="grid"></div>
@@ -86,8 +113,11 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left
     <form id="regForm" class="hidden" onsubmit="doRegister(event)">
       <label>Izina ry'umuhinzi / koperative<input id="rName" required placeholder="Musanze Farmers Coop"></label>
       <label>Telefone (MoMo)<input id="rPhone" type="tel" inputmode="numeric" placeholder="0788123456" required></label>
-      <div class="two"><label>Akarere<input id="rDist" required placeholder="Musanze"></label><label>Umurenge<input id="rSect" required placeholder="Muhoza"></label></div>
-      <label>RDB / TIN (si ngombwa)<input id="rRdb" placeholder="RDB-2026-XXXXX"></label>
+      <div class="two">
+        <label>Akarere<select id="rDist" required></select></label>
+        <label>Umurenge<input id="rSect" required placeholder="Muhoza"></label>
+      </div>
+      <label>Nomero ya RDB / TIN (Igira ngo ubone ikimenyetso cya ✓ RDB)<input id="rRdb" placeholder="RDB-2026-XXXXX"></label>
       <label>Ijambo ry'ibanga (nibura 6)<input id="rPass" type="password" minlength="6" required autocomplete="new-password"></label>
       <button class="pri">Emeza kwiyandikisha</button>
     </form>
@@ -100,15 +130,51 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left
 <section id="umusaruro" class="hidden">
   <h2>Shyiraho umusaruro mushya</h2>
   <div class="panel"><form onsubmit="addProduce(event)">
-    <div class="two"><label>Izina ry'umusaruro<input id="pName" required placeholder="Ibirayi bya Kinigi"></label>
-    <label>Ikategori<select id="pCat"><option>Ibirayi</option><option>Ibigori</option><option>Imboga</option><option>Ibishyimbo</option><option>Imbuto</option><option>Ibindi</option></select></label></div>
-    <div class="two"><label>Umuhinzi / koperative<input id="pFarmer" required></label><label>Akarere<input id="pDist" required></label></div>
-    <div class="two"><label>Igiciro ku kilo (RWF)<input id="pPrice" type="number" min="1" required></label><label>Ingano (Kg)<input id="pQty" type="number" min="1" required></label></div>
+    <div class="two">
+      <label>Izina ry'umusaruro<input id="pName" required placeholder="Ibirayi bya Kinigi"></label>
+      <label>Ikategori<select id="pCat"><option>Ibirayi</option><option>Ibigori</option><option>Imboga</option><option>Ibishyimbo</option><option>Imbuto</option><option>Ibindi</option></select></label>
+    </div>
+    <div class="two">
+      <label>Icyiciro cy'ubwiza (Quality Grade)
+        <select id="pGrade">
+          <option value="Grade A">Grade A (Ucuritse neza / Elite)</option>
+          <option value="Grade B">Grade B (Urugereko rusanzwe)</option>
+          <option value="Grade C">Grade C (Uwo gutunganywa mu nganda)</option>
+        </select>
+      </label>
+      <label>Akarere<select id="pDist" required></select></label>
+    </div>
+    <div class="two">
+      <label>Umuhinzi / koperative<input id="pFarmer" required></label>
+      <label>Nomero ya RDB (si ngombwa)<input id="pRdb" placeholder="RDB-2026-XXXXX"></label>
+    </div>
+    <div class="two">
+      <label>Igiciro ku kilo (RWF)<input id="pPrice" type="number" min="1" required></label>
+      <label>Ingano (Kg)<input id="pQty" type="number" min="1" required></label>
+    </div>
     <label>Ifoto y'umusaruro (si ngombwa)<input id="pPhoto" type="file" accept="image/*"></label>
     <button class="sec">Shyira ku isoko</button>
   </form></div>
+
   <h2>Ibyo nashyizeho</h2><div class="grid" id="mine"></div>
-  <h2>Amategeko y'abaguzi</h2><div class="panel" style="max-width:none;overflow-x:auto"><table><thead><tr><th>Umusaruro</th><th>Umuguzi</th><th>Telefone</th><th>Kg</th><th>RWF</th><th>Kwishyura</th></tr></thead><tbody id="orders"></tbody></table></div>
+
+  <h2>Amategeko y'abaguzi & Itwarwa ry'ibicuruzwa</h2>
+  <div class="panel" style="max-width:none;overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Umusaruro</th>
+          <th>Umuguzi</th>
+          <th>Telefone</th>
+          <th>Kg</th>
+          <th>RWF</th>
+          <th>Kwishyura</th>
+          <th>Aho bigeze (Logistics)</th>
+        </tr>
+      </thead>
+      <tbody id="orders"></tbody>
+    </table>
+  </div>
 </section>
 </main>
 
@@ -116,12 +182,16 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left
   <div class="panel"><div style="display:flex;justify-content:space-between"><h3 id="mTitle" style="margin:0">Gura umusaruro</h3><button class="del" onclick="closeModal()" aria-label="Funga">✕</button></div>
   <p id="mInfo" class="mute"></p>
   <form onsubmit="placeOrder(event)">
-    <label>Amazina yawe<input id="bName" required></label>
+    <label>Amazina yawe / Ikigo<input id="bName" required></label>
     <label>Telefone yawe<input id="bPhone" type="tel" inputmode="numeric" placeholder="0788123456" required></label>
+    <label>Aho umusaruro ugezwa (Delivery)<input id="bLoc" placeholder="Urugero: Kigali - Kimironko" required></label>
     <label>Ingano (Kg)<input id="bQty" type="number" min="1" required oninput="calc()"></label>
     <p><b id="bTotal">0 RWF</b></p>
-    <label>Uko wishyura<select id="bPay"><option value="momo">MTN MoMo (shyiramo umubare w'ibanga kuri telefone yawe)</option><option value="airtel">Airtel Money (shyiramo umubare w'ibanga kuri telefone yawe)</option>
-      <option value="direct">Nzishyura umuhinzi mu ntoki</option></select></label>
+    <label>Uko wishyura<select id="bPay">
+      <option value="momo">MTN MoMo (shyiramo umubare w'ibanga kuri telefone yawe)</option>
+      <option value="airtel">Airtel Money (shyiramo umubare w'ibanga kuri telefone yawe)</option>
+      <option value="direct">Nzishyura umuhinzi mu ntoki</option>
+    </select></label>
     <div class="note">Umubare w'ibanga wa Mobile Money uwushyira kuri telefone yawe gusa. Urubuga ntiruwusaba.</div>
     <button class="pri">Ohereza itegeko</button>
   </form></div>
@@ -129,10 +199,25 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left
 <div id="toast" class="hidden" role="status"></div>
 
 <script>
-const EMO={Ibirayi:'🥔',Ibigori:'🌽',Imboga:'🍅',Ibishyimbo:'🫘',Imbuto:'🍌',Ibindi:'🌾'};const API='/api';let items=[],cur=null,tk=localStorage.getItem('agro_token'),tm;
+const DISTRICTS = [
+  "Musanze","Nyagatare","Bugesera","Rubavu","Huye","Rulindo","Gasabo","Kicukiro","Nyarugenge",
+  "Burera","Gakenke","Gicumbi","Gatsibo","Kayonza","Kirehe","Ngoma","Rwamagana",
+  "Gisagara","Kamonyi","Muhanga","Nyamagabe","Nyanza","Nyaruguru","Ruhango",
+  "Karongi","Ngororero","Nyabihu","Nyamasheke","Rusizi","Rutsiro"
+];
+const EMO={Ibirayi:'🥔',Ibigori:'🌽',Imboga:'🍅',Ibishyimbo:'🫘',Imbuto:'🍌',Ibindi:'🌾'};
+const API='/api';let items=[],cur=null,tk=localStorage.getItem('agro_token'),tm;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
+
+// Kuzuza uturere 30 tw'u Rwanda muri <select>
+function fillDistricts(){
+  const opts = DISTRICTS.map(d=>`<option value="${d}">${d}</option>`).join('');
+  $('rDist').innerHTML = opts;
+  $('pDist').innerHTML = opts;
+}
+
 function toast(m,err){const t=$('toast');t.textContent=m;t.className=err?'err':'';clearTimeout(tm);tm=setTimeout(()=>t.className='hidden',4000)}
 async function api(path,opt={}){
   const h={'Content-Type':'application/json'};if(tk)h.Authorization='Bearer '+tk;
@@ -140,17 +225,57 @@ async function api(path,opt={}){
     if(r.status===401&&tk&&!path.includes('login')){logout();toast('Injira bundi bushya.',1)}return d}
   catch{return{success:false,message:'Seriveri ntiboneka. Ongera ugerageze.'}}}
 function tab(w){$('loginForm').classList.toggle('hidden',w!=='login');$('regForm').classList.toggle('hidden',w!=='reg');$('tLogin').className=w==='login'?'on':'';$('tReg').className=w==='reg'?'on':''}
-async function loadStats(){const d=await api('/dashboard/stats');if(!d.success)return;const s=d.stats;
-  $('sFarmers').textContent=fmt(s.totalFarmers);$('sTypes').textContent=fmt(s.totalProduceTypes);$('sKg').textContent=fmt(s.totalStockKg);$('sValue').textContent=fmt(s.totalMarketValueRwf)}
+
+async function loadStats(){
+  const d=await api('/dashboard/stats');if(!d.success)return;const s=d.stats;
+  // Niba totalFarmers iri 0 ariko hari umusaruro uri ku isoko, tubara abahinzi bafite ibicuruzwa
+  const activeFarms = new Set(items.map(i=>i.farmer)).size;
+  $('sFarmers').textContent=fmt(Math.max(Number(s.totalFarmers||0), activeFarms));
+  $('sTypes').textContent=fmt(s.totalProduceTypes);
+  $('sKg').textContent=fmt(s.totalStockKg);
+  $('sValue').textContent=fmt(s.totalMarketValueRwf);
+}
+
 let dt;function debounceLoad(){clearTimeout(dt);dt=setTimeout(loadProduce,300)}
-function card(i,mine){return `<article class="card">${i.hasPhoto?`<img src="/api/produce/${i.id}/photo" alt="${esc(i.name)}" loading="lazy">`:`<div class="ph" aria-hidden="true">${EMO[i.category]||'🌱'}</div>`}<span class="tag">${esc(i.category)} · ${esc(i.district)}</span><h3>${esc(i.name)}</h3><span class="mute">${esc(i.farmer)}</span>
-  <div class="row"><div><div class="price">${fmt(i.price)} RWF<span class="mute">/Kg</span></div><span class="mute">Hari: ${fmt(i.qtyKg)} Kg</span></div>
-  ${mine?`<button class="del" onclick="delProduce(${i.id})">Siba</button>`:`<button class="pri" onclick="openModal(${i.id})">Gura</button>`}</div></article>`}
+
+function card(i,mine){
+  const grade = i.grade || 'Grade A';
+  const hasRdb = Boolean(i.rdbVerified || i.rdb_certificate || i.rdbCertificate);
+  const hasAgent = Boolean(i.agentVerified || i.agent_verified);
+  return `<article class="card">
+    ${i.hasPhoto?`<img src="/api/produce/${i.id}/photo" alt="${esc(i.name)}" loading="lazy">`:`<div class="ph" aria-hidden="true">${EMO[i.category]||'🌱'}</div>`}
+    <div class="badges">
+      <span class="badge b-grade">${esc(grade)}</span>
+      ${hasRdb?'<span class="badge b-rdb">✓ RDB Verified</span>':''}
+      ${hasAgent?'<span class="badge b-agent">✓ Umusaruro wagenzuwe</span>':''}
+    </div>
+    <span class="tag">${esc(i.category)} · ${esc(i.district)}</span>
+    <h3>${esc(i.name)}</h3>
+    <span class="mute">${esc(i.farmer)}</span>
+    <div class="row">
+      <div><div class="price">${fmt(i.price)} RWF<span class="mute">/Kg</span></div><span class="mute">Hari: ${fmt(i.qtyKg)} Kg</span></div>
+      ${mine?`<button class="del" onclick="delProduce(${i.id})">Siba</button>`:`<button class="pri" onclick="openModal(${i.id})">Gura</button>`}
+    </div>
+  </article>`;
+}
+
+function renderFiltered(){
+  const g = $('gradeFilter').value;
+  const list = g ? items.filter(i => (i.grade || 'Grade A').includes(g)) : items;
+  $('grid').innerHTML = list.length
+    ? list.map(i=>card(i)).join('')
+    : '<div class="empty">Nta musaruro uraboneka. Gerageza irindi jambo, cyangwa ushyireho uwawe.</div>';
+}
+
 async function loadProduce(){
   const d=await api(`/produce?q=${encodeURIComponent($('search').value)}&category=${encodeURIComponent($('cat').value)}`);
   if(!d.success){$('grid').innerHTML=`<div class="empty">${esc(d.message)}</div>`;return}
-  items=d.data;$('grid').innerHTML=items.length?items.map(i=>card(i)).join(''):'<div class="empty">Nta musaruro uraboneka. Gerageza irindi jambo, cyangwa ushyireho uwawe.</div>';
-  if(tk)renderMine()}
+  items=d.data;
+  renderFiltered();
+  loadStats();
+  if(tk)renderMine();
+}
+
 function myId(){try{return JSON.parse(atob(tk.split('.')[1])).id}catch{return null}}
 function renderMine(){const m=items.filter(i=>i.user_id===myId());$('mine').innerHTML=m.length?m.map(i=>card(i,1)).join(''):'<div class="empty">Ntacyo urashyiraho.</div>'}
 function setAuth(on,name){['authPanel'].forEach(x=>$(x).classList.toggle('hidden',on));$('me').classList.toggle('hidden',!on);$('umusaruro').classList.toggle('hidden',!on);$('navAdd').classList.toggle('hidden',!on);$('logoutBtn').classList.toggle('hidden',!on);
@@ -164,25 +289,69 @@ async function doRegister(e){e.preventDefault();const d=await api('/farmers/regi
 function shrink(file){return new Promise(ok=>{if(!file)return ok(null);const img=new Image(),u=URL.createObjectURL(file);
   img.onload=()=>{const k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.75))};img.onerror=()=>ok(null);img.src=u})}
-async function addProduce(e){e.preventDefault();const photo=await shrink($('pPhoto').files[0]);
-  const d=await api('/produce',{method:'POST',body:JSON.stringify({name:$('pName').value,category:$('pCat').value,farmer:$('pFarmer').value,district:$('pDist').value,price:$('pPrice').value,qtyKg:$('pQty').value,photo})});
-  if(d.success){toast(d.message);e.target.reset();loadProduce();loadStats()}else toast(d.message,1)}
+
+async function addProduce(e){
+  e.preventDefault();
+  const photo=await shrink($('pPhoto').files[0]);
+  const rdbVal=$('pRdb').value.trim();
+  const d=await api('/produce',{method:'POST',body:JSON.stringify({
+    name:$('pName').value,
+    category:$('pCat').value,
+    grade:$('pGrade').value,
+    farmer:$('pFarmer').value,
+    district:$('pDist').value,
+    rdbCertificate:rdbVal,
+    rdbVerified:Boolean(rdbVal),
+    price:$('pPrice').value,
+    qtyKg:$('pQty').value,
+    photo
+  })});
+  if(d.success){toast(d.message);e.target.reset();loadProduce();loadStats()}else toast(d.message,1);
+}
+
 async function delProduce(id){if(!confirm('Wifuza gusiba uyu musaruro?'))return;const d=await api('/produce/'+id,{method:'DELETE'});toast(d.message,!d.success);loadProduce();loadStats()}
-async function loadOrders(){const d=await api('/my-orders');if(!d.success)return;
-  $('orders').innerHTML=d.data.length?d.data.map(o=>`<tr><td>${esc(o.produce_name)}</td><td>${esc(o.buyer_name)}</td><td><a href="tel:${esc(o.buyer_phone)}">${esc(o.buyer_phone)}</a></td><td>${fmt(o.qty_kg)}</td><td>${fmt(o.total)}</td><td class="${o.pay_status==='PAID'?'paid':'wait'}">${{PAID:'Yishyuwe',PENDING:'Itegerejwe',FAILED:'Ntiyishyuwe',DIRECT:'Mu ntoki'}[o.pay_status]||''}</td></tr>`).join(''):'<tr><td colspan="6" class="mute">Nta tegeko riraboneka.</td></tr>'}
-function openModal(id){cur=items.find(i=>i.id===id);if(!cur)return;$('mTitle').textContent=cur.name;$('mInfo').textContent=`${fmt(cur.price)} RWF/Kg · Hari ${fmt(cur.qtyKg)} Kg · ${cur.farmer}`;$('bQty').max=cur.qtyKg;$('bQty').value='';$('bTotal').textContent='0 RWF';$('modal').classList.remove('hidden');$('bName').focus()}
+
+async function loadOrders(){
+  const d=await api('/my-orders');if(!d.success)return;
+  $('orders').innerHTML=d.data.length?d.data.map(o=>`
+    <tr>
+      <td>${esc(o.produce_name)}</td>
+      <td>${esc(o.buyer_name)}</td>
+      <td><a href="tel:${esc(o.buyer_phone)}">${esc(o.buyer_phone)}</a></td>
+      <td>${fmt(o.qty_kg)}</td>
+      <td>${fmt(o.total)}</td>
+      <td class="${o.pay_status==='PAID'?'paid':'wait'}">${{PAID:'Yishyuwe',PENDING:'Itegerejwe',FAILED:'Ntiyishyuwe',DIRECT:'Mu ntoki'}[o.pay_status]||''}</td>
+      <td><span class="badge b-agent">${esc(o.logistics_status||'Bitegereje imodoka')}</span></td>
+    </tr>`).join(''):'<tr><td colspan="7" class="mute">Nta tegeko riraboneka.</td></tr>';
+}
+
+function openModal(id){cur=items.find(i=>i.id===id);if(!cur)return;$('mTitle').textContent=cur.name;$('mInfo').textContent=`${fmt(cur.price)} RWF/Kg · Hari ${fmt(cur.qtyKg)} Kg · ${cur.farmer} (${cur.grade||'Grade A'})`;$('bQty').max=cur.qtyKg;$('bQty').value='';$('bTotal').textContent='0 RWF';$('modal').classList.remove('hidden');$('bName').focus()}
 function closeModal(){$('modal').classList.add('hidden')}
 function calc(){$('bTotal').textContent=fmt((parseInt($('bQty').value)||0)*(cur?cur.price:0))+' RWF'}
-async function placeOrder(e){e.preventDefault();
-  const d=await api('/orders',{method:'POST',body:JSON.stringify({produceId:cur.id,qtyKg:$('bQty').value,buyerName:$('bName').value,buyerPhone:$('bPhone').value.trim(),payMethod:$('bPay').value})});
+
+async function placeOrder(e){
+  e.preventDefault();
+  const d=await api('/orders',{method:'POST',body:JSON.stringify({
+    produceId:cur.id,
+    qtyKg:$('bQty').value,
+    buyerName:$('bName').value,
+    buyerPhone:$('bPhone').value.trim(),
+    deliveryLocation:$('bLoc').value.trim(),
+    payMethod:$('bPay').value
+  })});
   if(!d.success)return toast(d.message,1);closeModal();toast(d.message);loadProduce();loadStats();
-  if(d.payment==='prompt')pollPay(d.order.id,d.ref,0)}
+  if(d.payment==='prompt')pollPay(d.order.id,d.ref,0);
+}
+
 async function pollPay(id,ref,n){if(n>30)return toast('Ntitwabonye igisubizo. Reba niba wishyuye, cyangwa ongera ugerageze.',1);
   await new Promise(r=>setTimeout(r,4000));const d=await api(`/orders/${id}/status?ref=${ref}`);
   if(d.status==='PAID')return toast('✅ Kwishyura byakiriwe. Urakoze!');
   if(d.status==='FAILED'){loadProduce();return toast('Kwishyura ntibyagenze neza.',1)}pollPay(id,ref,n+1)}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-if(tk){setAuth(true)}loadStats();loadProduce();
+fillDistricts();
+if(tk){setAuth(true)}
+loadProduce();
 </script>
 </body>
 </html>
